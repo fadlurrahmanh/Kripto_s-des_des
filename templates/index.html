@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kriptografi Modern - Web App</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            500: '#6366f1', // Indigo
+                            600: '#4f46e5',
+                            accent: '#06b6d4' // Cyan
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for better look */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .glow-text {
+            text-shadow: 0 0 15px rgba(6, 182, 212, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-200 font-sans min-h-screen selection:bg-brand-500 selection:text-white bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]">
+
+    <!-- Navbar -->
+    <nav class="glass-panel sticky top-0 z-50 shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <svg class="w-8 h-8 text-brand-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                <h1 class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-brand-500 to-brand-accent">CryptoStudio</h1>
+            </div>
+            
+            <div class="flex space-x-2 bg-slate-800 p-1 rounded-xl border border-slate-700">
+                <button onclick="showModule('sdes', this)" class="nav-btn active px-5 py-2 rounded-lg text-sm font-semibold transition-all bg-brand-500 text-white shadow-md">S-DES</button>
+                <button onclick="showModule('des', this)" class="nav-btn px-5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-700">DES</button>
+                <button onclick="showModule('aes', this)" class="nav-btn px-5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-700">AES-128</button>
+                <button onclick="showModule('saes', this)" class="nav-btn px-5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-700">S-AES</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto mt-10 p-4 mb-20">
+        
+        <!-- MODUL S-DES -->
+        <section id="sdes" class="module-section fade-in">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-white mb-2">Simplified DES (S-DES)</h2>
+                <p class="text-slate-400">Algoritma kriptografi blok 8-bit untuk tujuan pembelajaran.</p>
+            </div>
+
+            <div class="glass-panel p-6 md:p-8 rounded-2xl shadow-2xl">
+                <form onsubmit="submitForm(event, 'sdes')">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <!-- Input Plaintext -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-300">Data (8-bit biner)</label>
+                            <input type="text" id="sdes-text" class="w-full bg-slate-800 border border-slate-600 rounded-lg p-3 text-white font-mono focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent transition-colors placeholder-slate-500" placeholder="e.g., 10101010" required pattern="[01]{8}" title="Harus 8 digit angka 0 atau 1">
+                        </div>
+                        
+                        <!-- Input Key -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-300">Kunci (10-bit biner)</label>
+                            <input type="text" id="sdes-key" class="w-full bg-slate-800 border border-slate-600 rounded-lg p-3 text-white font-mono focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent transition-colors placeholder-slate-500" placeholder="e.g., 1010000010" required pattern="[01]{10}" title="Harus 10 digit angka 0 atau 1">
+                        </div>
+                    </div>
+
+                    <!-- Mode Toggle (Segmented Control) -->
+                    <div class="mb-8">
+                        <label class="block text-sm font-semibold text-slate-300 mb-2">Mode Operasi</label>
+                        <div class="flex bg-slate-800 p-1 rounded-xl border border-slate-700 max-w-sm">
+                            <label class="flex-1 text-center cursor-pointer">
+                                <input type="radio" name="sdes-mode" value="encrypt" class="peer hidden" checked>
+                                <div class="peer-checked:bg-brand-600 peer-checked:text-white text-slate-400 rounded-lg py-2 transition-all text-sm font-semibold">
+                                    Enkripsi
+                                </div>
+                            </label>
+                            <label class="flex-1 text-center cursor-pointer">
+                                <input type="radio" name="sdes-mode" value="decrypt" class="peer hidden">
+                                <div class="peer-checked:bg-brand-600 peer-checked:text-white text-slate-400 rounded-lg py-2 transition-all text-sm font-semibold">
+                                    Dekripsi
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button type="submit" class="flex-1 bg-gradient-to-r from-brand-500 to-brand-accent hover:from-brand-600 hover:to-brand-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-brand-500/30 transition-all transform hover:-translate-y-0.5 flex justify-center items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            Eksekusi
+                        </button>
+                        <button type="reset" onclick="hideResult('sdes')" class="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-xl transition-all">Reset</button>
+                    </div>
+                </form>
+
+                <!-- Hasil Section -->
+                <div id="sdes-result-container" class="hidden mt-8 border-t border-slate-700 pt-8 fade-in">
+                    <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">Hasil Akhir</h3>
+                    <div class="bg-slate-900 border border-brand-accent/50 p-6 rounded-xl flex justify-center items-center relative overflow-hidden group">
+                        <div class="absolute inset-0 bg-brand-accent/5 group-hover:bg-brand-accent/10 transition-colors"></div>
+                        <span id="sdes-final-result" class="text-4xl md:text-5xl font-mono text-white glow-text tracking-[0.2em] relative z-10">
+                            <!-- Hasil disuntikkan via JS -->
+                        </span>
+                    </div>
+                    
+                    <button onclick="toggleDiv('sdes-solution')" class="mt-6 w-full py-3 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl text-brand-accent font-semibold flex justify-center items-center gap-2 transition-all">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                        Tampilkan Detail Tahapan Penyelesaian
+                    </button>
+                    
+                    <div id="sdes-solution" class="hidden mt-4 bg-slate-950 p-5 rounded-xl border border-slate-800 overflow-x-auto">
+                        <pre id="sdes-steps-text" class="text-sm text-slate-300 font-mono leading-relaxed"></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODUL DES -->
+        <section id="des" class="module-section hidden fade-in">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-white mb-2">Data Encryption Standard (DES)</h2>
+                <p class="text-slate-400">Algoritma kriptografi standar 64-bit.</p>
+            </div>
+
+            <div class="glass-panel p-6 md:p-8 rounded-2xl shadow-2xl">
+                <form onsubmit="submitForm(event, 'des')">
+                    <div class="grid grid-cols-1 gap-6 mb-6">
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-300">Data (64-bit biner)</label>
+                            <textarea id="des-text" rows="2" class="w-full bg-slate-800 border border-slate-600 rounded-lg p-3 text-white font-mono focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent transition-colors" placeholder="Masukkan 64 digit angka 0 atau 1..." required></textarea>
+                        </div>
+                        
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-300">Kunci (64-bit biner)</label>
+                            <textarea id="des-key" rows="2" class="w-full bg-slate-800 border border-slate-600 rounded-lg p-3 text-white font-mono focus:outline-none focus:border-brand-accent focus:ring-1 focus:ring-brand-accent transition-colors" placeholder="Masukkan 64 digit angka 0 atau 1..." required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <label class="block text-sm font-semibold text-slate-300 mb-2">Mode Operasi</label>
+                        <div class="flex bg-slate-800 p-1 rounded-xl border border-slate-700 max-w-sm">
+                            <label class="flex-1 text-center cursor-pointer">
+                                <input type="radio" name="des-mode" value="encrypt" class="peer hidden" checked>
+                                <div class="peer-checked:bg-brand-600 peer-checked:text-white text-slate-400 rounded-lg py-2 transition-all text-sm font-semibold">Enkripsi</div>
+                            </label>
+                            <label class="flex-1 text-center cursor-pointer">
+                                <input type="radio" name="des-mode" value="decrypt" class="peer hidden">
+                                <div class="peer-checked:bg-brand-600 peer-checked:text-white text-slate-400 rounded-lg py-2 transition-all text-sm font-semibold">Dekripsi</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button type="submit" class="flex-1 bg-gradient-to-r from-brand-500 to-brand-accent hover:from-brand-600 hover:to-brand-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-brand-500/30 transition-all transform hover:-translate-y-0.5">Eksekusi DES</button>
+                        <button type="reset" onclick="hideResult('des')" class="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-xl">Reset</button>
+                    </div>
+                </form>
+
+                <!-- Hasil Section -->
+                <div id="des-result-container" class="hidden mt-8 border-t border-slate-700 pt-8 fade-in">
+                    <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">Hasil Akhir</h3>
+                    <div class="bg-slate-900 border border-brand-accent/50 p-4 rounded-xl">
+                        <span id="des-final-result" class="text-lg md:text-xl font-mono text-brand-accent break-all"></span>
+                    </div>
+                    
+                    <button onclick="toggleDiv('des-solution')" class="mt-6 w-full py-3 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl text-brand-accent font-semibold transition-all">
+                        Tampilkan Detail Tahapan Penyelesaian
+                    </button>
+                    
+                    <div id="des-solution" class="hidden mt-4 bg-slate-950 p-5 rounded-xl border border-slate-800 overflow-x-auto">
+                        <pre id="des-steps-text" class="text-sm text-slate-300 font-mono leading-relaxed"></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Placeholder for AES/S-AES (just UI, backend mapping not connected yet) -->
+        <section id="aes" class="module-section hidden fade-in text-center py-20">
+            <h2 class="text-3xl font-bold text-slate-400 mb-4">AES-128</h2>
+            <p class="text-slate-500">Modul ini dapat ditambahkan mengikuti struktur Flask yang sama.</p>
+        </section>
+        <section id="saes" class="module-section hidden fade-in text-center py-20">
+            <h2 class="text-3xl font-bold text-slate-400 mb-4">Simplified AES (S-AES)</h2>
+            <p class="text-slate-500">Modul ini dapat ditambahkan mengikuti struktur Flask yang sama.</p>
+        </section>
+
+    </main>
+
+    <script>
+        // Navigasi Tab
+        function showModule(mod, btnElement) {
+            // Update tampilan konten
+            document.querySelectorAll('.module-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(mod).classList.remove('hidden');
+            
+            // Update tampilan tombol navigasi
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = "nav-btn px-5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-400 hover:text-white hover:bg-slate-700";
+            });
+            btnElement.className = "nav-btn active px-5 py-2 rounded-lg text-sm font-semibold transition-all bg-brand-500 text-white shadow-md";
+        }
+
+        // Toggle Expand Solusi
+        function toggleDiv(id) {
+            const el = document.getElementById(id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                el.classList.add('fade-in');
+            } else {
+                el.classList.add('hidden');
+                el.classList.remove('fade-in');
+            }
+        }
+        
+        // Reset/Sembunyikan Hasil
+        function hideResult(mod) {
+            document.getElementById(`${mod}-result-container`).classList.add('hidden');
+            document.getElementById(`${mod}-solution`).classList.add('hidden');
+        }
+
+        // Proses Form (Sambung ke Backend Flask)
+        async function submitForm(e, mod) {
+            e.preventDefault();
+            
+            const textInput = document.getElementById(`${mod}-text`).value.replace(/\s/g, '');
+            const keyInput = document.getElementById(`${mod}-key`).value.replace(/\s/g, '');
+            const mode = document.querySelector(`input[name="${mod}-mode"]:checked`).value;
+            
+            // Animasi loading pada button
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Memproses...`;
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`/api/${mod}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({text: textInput, key: keyInput, mode: mode})
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    // Update final result
+                    document.getElementById(`${mod}-final-result`).innerText = data.final_result;
+                    
+                    // Update steps
+                    let stepsText = "";
+                    for (const [k, v] of Object.entries(data.steps)) {
+                        // Format judul tahapan agar rapi
+                        const title = k.replace(/_/g, ' ').toUpperCase();
+                        stepsText += `[+] =========================================
+`;
+                        stepsText += `    TAHAP: ${title}
+`;
+                        stepsText += `    =========================================
+`;
+                        stepsText += `${v}
+
+`;
+                    }
+                    document.getElementById(`${mod}-steps-text`).innerText = stepsText;
+                    
+                    // Tampilkan container hasil
+                    const resultContainer = document.getElementById(`${mod}-result-container`);
+                    resultContainer.classList.remove('hidden');
+                    
+                    // Scroll ke hasil
+                    setTimeout(() => {
+                        resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }, 100);
+                } else {
+                    alert(`Error: ${data.error}`);
+                }
+            } catch (err) {
+                alert("Koneksi ke server gagal. Pastikan backend Flask sudah berjalan.");
+                console.error(err);
+            } finally {
+                // Kembalikan status tombol
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
